@@ -1,0 +1,18 @@
+---
+- name: Section 1 - Initial Setup (C1-C7)
+  ansible.builtin.import_tasks: 01_initial.yml
+
+- name: Section 2 - Services & Schedulers (C8-C11)
+  ansible.builtin.import_tasks: 02_services.yml
+
+- name: Section 3 & 4 - Network & Host Firewall (C12-C13)
+  ansible.builtin.import_tasks: 03_network.yml
+
+- name: Section 5 - Access Control & PAM (C14-C19)
+  ansible.builtin.import_tasks: 04_access.yml
+
+- name: Section 6 & 7 - Logging, Auditing & File Permissions (C20-C23)
+  ansible.builtin.import_tasks: 05_logging.yml
+
+- name: DISA STIG Sample Controls (S1-S3)
+  ansible.builtin.import_tasks: 06_stig.yml

@@ -1,0 +1,90 @@
+---
+- name: C14 | Ensure SSH privilege separation directory exists
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: C14 | Deploy hardened OpenSSH configuration
+  ansible.builtin.template:
+    src: 10-cis-sshd.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-cis-hardening.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: "/usr/sbin/sshd -t -f %s"
+  notify: Restart ssh
+
+- name: C15 | Configure accountable sudo defaults
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/10-cis
+    content: |
+      Defaults use_pty
+      Defaults logfile="/var/log/sudo.log"
+      Defaults timestamp_timeout=15
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+
+- name: C15b | Create empty sugroup to restrict su command
+  ansible.builtin.group:
+    name: sugroup
+    state: present
+
+- name: C15b | Enforce pam_wheel restriction on su
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/su
+    insertafter: '^auth\s+sufficient\s+pam_rootok.so'
+    line: "auth       required   pam_wheel.so use_uid group=sugroup"
+
+- name: C16 | Install libpam-pwquality
+  ansible.builtin.apt:
+    name: libpam-pwquality
+    state: present
+
+- name: C16 | Configure password complexity requirements
+  ansible.builtin.lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#?\s*{{ item.key }}\s*='
+    line: "{{ item.key }} = {{ item.val }}"
+  loop:
+    - { key: "minlen", val: "{{ cis_password_minlen }}" }
+    - { key: "minclass", val: "3" }
+    - { key: "maxrepeat", val: "3" }
+    - { key: "dictcheck", val: "1" }
+
+- name: C17 | Configure password aging in /etc/login.defs
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: '^{{ item.key }}\s+'
+    line: "{{ item.key }}   {{ item.val }}"
+  loop:
+    - { key: "PASS_MAX_DAYS", val: "{{ cis_password_max_days }}" }
+    - { key: "PASS_MIN_DAYS", val: "{{ cis_password_min_days }}" }
+
+- name: C18 | Configure default umask 027 and shell idle timeout
+  ansible.builtin.copy:
+    dest: /etc/profile.d/50-cis.sh
+    content: |
+      umask 027
+      readonly TMOUT={{ cis_shell_timeout }}
+      export TMOUT
+    mode: "0644"
+
+
+- name: AUTH-9328 | Enforce strict default umask 027 in /etc/login.defs
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: '^UMASK\s+'
+    line: "UMASK           027"
+
+- name: DEB-0880 | Create local Fail2ban jail.local override
+  ansible.builtin.copy:
+    src: /etc/fail2ban/jail.conf
+    dest: /etc/fail2ban/jail.local
+    remote_src: true
+    force: false
+    mode: "0644"

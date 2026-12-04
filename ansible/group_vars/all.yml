@@ -1,0 +1,9 @@
+---
+cis_allowed_ssh_users: "vagrant"
+cis_allowed_tcp_ports:
+  - "22"
+  - "80"
+cis_password_minlen: 14
+cis_password_max_days: 365
+cis_password_min_days: 1
+cis_shell_timeout: 900

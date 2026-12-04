@@ -1,0 +1,19 @@
+PermitRootLogin no
+PermitEmptyPasswords no
+HostbasedAuthentication no
+IgnoreRhosts yes
+PermitUserEnvironment no
+MaxAuthTries 3
+MaxSessions 2
+MaxStartups 10:30:60
+LoginGraceTime 60
+ClientAliveInterval 15
+ClientAliveCountMax 2
+TCPKeepAlive no
+LogLevel VERBOSE
+AllowTcpForwarding no
+X11Forwarding no
+AllowAgentForwarding no
+DisableForwarding yes
+Banner /etc/issue.net
+AllowUsers {{ cis_allowed_ssh_users }}

@@ -1,0 +1,18 @@
+# tasks/06_stig.yml
+---
+- name: S1 (STIG) | Mask ctrl-alt-del.target to prevent console reboot
+  ansible.builtin.systemd:
+    name: ctrl-alt-del.target
+    masked: true
+    daemon_reload: true
+
+- name: S2 (STIG) | Limit concurrent user sessions to 10
+  ansible.builtin.copy:
+    dest: /etc/security/limits.d/60-stig-maxlogins.conf
+    content: "* hard maxlogins 10\n"
+    mode: "0644"
+
+- name: S3 (STIG) | Install vlock for console session locking
+  ansible.builtin.apt:
+    name: vlock
+    state: present

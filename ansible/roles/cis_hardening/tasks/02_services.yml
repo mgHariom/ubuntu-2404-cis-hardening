@@ -1,0 +1,66 @@
+---
+- name: C8 & C9 | Purge unneeded server services and insecure clients
+  ansible.builtin.apt:
+    name:
+      - rpcbind
+      - avahi-daemon
+      - telnet
+      - inetutils-telnet
+      - ftp
+      - tnftp
+    state: absent
+    purge: true
+
+- name: C8 | Hide Nginx server version tokens
+  ansible.builtin.lineinfile:
+    path: /etc/nginx/nginx.conf
+    regexp: '^\s*#?\s*server_tokens\s+'
+    line: "\tserver_tokens off;"
+    insertafter: 'http \{'
+  notify: Reload nginx
+
+- name: C11 | Restrict /etc/crontab permissions to root
+  ansible.builtin.file:
+    path: /etc/crontab
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: C11 | Restrict cron directories to root
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - /etc/cron.hourly
+    - /etc/cron.daily
+    - /etc/cron.weekly
+    - /etc/cron.monthly
+    - /etc/cron.d
+
+
+- name: MAIL-8818 & MAIL-8820 | Harden Postfix banner and disable VRFY
+  ansible.builtin.command: "{{ item }}"
+  loop:
+    - postconf -e "smtpd_banner = \$myhostname ESMTP"
+    - postconf -e "disable_vrfy_command = yes"
+  changed_when: true
+  failed_when: false
+
+- name: Reload Postfix if installed
+  ansible.builtin.service:
+    name: postfix
+    state: reloaded
+  failed_when: false
+
+- name: HRDN-7222 | Restrict compiler binaries to root only
+  ansible.builtin.file:
+    path: "{{ item }}"
+    mode: "0700"
+  loop:
+    - /usr/bin/gcc
+    - /usr/bin/g++
+    - /usr/bin/as
+    - /usr/bin/cc
+  failed_when: false

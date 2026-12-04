@@ -1,0 +1,6 @@
+| Control / Recommendation | Why Not Applied | Residual Risk | Compensating Control |
+| --- | --- | --- | --- |
+| **Disable `squashfs` module (C2)** | Ubuntu 24.04 Snap packages (`canonical-livepatch`, `snapd`) require `squashfs` mounts to function. | Kernel `squashfs` parser remains loadable. | Restrict physical/USB mount access (`usb-storage` disabled) and enforce AppArmor profiles. |
+| **Separate `/tmp`, `/var`, `/home` partitions (C3)** | Disk partitioning is fixed at VM image creation; repartitioning a live disk risks data loss. | Partition exhaustion on `/var` could affect `/`. | Hardened `/dev/shm` (`nodev,nosuid,noexec`), enabled `libpam-tmpdir`, and configured `journald` log rotation. |
+| **Default-Deny Outbound UFW (C13)** | Blocks `apt` security updates, DNS, and NTP until complex egress rules are maintained. | Compromised process can initiate outbound connections. | Perimeter firewall egress filtering and `auditd` process/syscall monitoring. |
+| **Passwordless-Only SSH (`PasswordAuthentication no`) (C14)** | Lab/Vagrant testing requires initial password/box bootstrap before key injection. | SSH password endpoint remains exposed to brute-force. | Enforced `AllowUsers`, `MaxAuthTries 4`, `pam_pwquality` (`minlen=14`), and `fail2ban`. |

@@ -1,0 +1,79 @@
+# tasks/05_logging.yml
+---
+- name: C20 | Ensure journald drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
+
+- name: C20 | Enable persistent and compressed journald logging
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/60-cis.conf
+    content: |
+      [Journal]
+      Storage=persistent
+      Compress=yes
+    mode: "0644"
+  notify: Restart journald
+
+- name: C21 (Level 2) | Install auditd, AIDE, Fail2ban, and accounting tools
+  ansible.builtin.apt:
+    name:
+      - auditd
+      - audispd-plugins
+      - aide
+      - aide-common
+      - fail2ban
+      - acct
+      - sysstat
+      - rkhunter
+    state: present
+
+- name: C21 (Level 2) | Deploy auditd identity and sudoers watch rules
+  ansible.builtin.template:
+    src: 50-cis-identity.rules.j2
+    dest: /etc/audit/rules.d/50-cis-identity.rules
+    mode: "0640"
+  notify: Load auditd rules
+
+- name: C22 | Enforce permissions on shadow and gshadow
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: shadow
+    mode: "0640"
+  loop:
+    - /etc/shadow
+    - /etc/gshadow
+
+- name: Enable sysstat data collection in /etc/default/sysstat
+  ansible.builtin.lineinfile:
+    path: /etc/default/sysstat
+    regexp: '^ENABLED='
+    line: 'ENABLED="true"'
+
+- name: Enable and start auditing, accounting, and Fail2ban services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - acct
+    - sysstat
+    - fail2ban
+    - auditd
+
+- name: Restrict /etc/at.allow to root
+  ansible.builtin.copy:
+    dest: /etc/at.allow
+    content: "root\n"
+    owner: root
+    group: root
+    mode: "0640"
+
+- name: Initialize AIDE file integrity database (runs once)
+  ansible.builtin.shell: |
+    aide --config=/etc/aide/aide.conf --init
+    cp /var/lib/aide/aide.db.new /var/lib/aide/aide.db
+  args:
+    creates: /var/lib/aide/aide.db

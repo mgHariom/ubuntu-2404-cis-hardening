@@ -1,0 +1,53 @@
+---
+- name: C12 | Configure CIS kernel network parameters
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/60-cis-network.conf
+    content: |
+      net.ipv4.ip_forward = 0
+      net.ipv4.conf.all.send_redirects = 0
+      net.ipv4.conf.default.send_redirects = 0
+      net.ipv4.conf.all.accept_redirects = 0
+      net.ipv4.conf.default.accept_redirects = 0
+      net.ipv4.conf.all.secure_redirects = 0
+      net.ipv4.conf.default.secure_redirects = 0
+      net.ipv4.conf.all.accept_source_route = 0
+      net.ipv4.conf.default.accept_source_route = 0
+      net.ipv4.conf.all.log_martians = 1
+      net.ipv4.conf.default.log_martians = 1
+      net.ipv4.conf.all.rp_filter = 1
+      net.ipv4.conf.default.rp_filter = 1
+      net.ipv4.icmp_echo_ignore_broadcasts = 1
+      net.ipv4.icmp_ignore_bogus_error_responses = 1
+      net.ipv4.tcp_syncookies = 1
+      net.ipv6.conf.all.accept_redirects = 0
+      net.ipv6.conf.default.accept_redirects = 0
+      net.ipv6.conf.all.accept_ra = 0
+      net.ipv6.conf.default.accept_ra = 0
+    mode: "0644"
+  notify: Reload sysctl
+
+- name: C12b (Level 2) | Disable uncommon network protocols (Lynis-compliant)
+  ansible.builtin.copy:
+    dest: "/etc/modprobe.d/{{ item }}.conf"
+    content: |
+      install {{ item }} /bin/true
+      blacklist {{ item }}
+    mode: "0644"
+  loop:
+    - dccp
+    - tipc
+    - rds
+    - sctp
+
+- name: C13 | Allow required inbound TCP ports in UFW
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ cis_allowed_tcp_ports }}"
+
+- name: C13 | Configure UFW loopback and default-deny incoming/routed policies
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: incoming

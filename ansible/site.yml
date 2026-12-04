@@ -1,0 +1,6 @@
+---
+- name: CIS Level 1 & Level 2 Hardening for Ubuntu 24.04 LTS
+  hosts: all
+  become: true
+  roles:
+    - cis_hardening

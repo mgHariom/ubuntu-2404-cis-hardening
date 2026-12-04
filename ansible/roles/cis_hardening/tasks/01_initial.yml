@@ -1,0 +1,99 @@
+---
+- name: C1 | Apply full system security upgrades
+  ansible.builtin.apt:
+    upgrade: full
+    update_cache: true
+
+- name: C1 | Install security, auditing, and package verification utilities
+  ansible.builtin.apt:
+    name:
+      - unattended-upgrades
+      - apparmor-utils
+      - libpam-tmpdir
+      - debsums
+      - apt-listchanges
+      - apt-show-versions
+    state: present
+    update_cache: true
+
+- name: C2 & USB-1000 | Disable unused filesystem and USB storage modules
+  ansible.builtin.copy:
+    dest: "/etc/modprobe.d/{{ item }}.conf"
+    content: |
+      install {{ item }} /bin/true
+      blacklist {{ item }}
+    mode: "0644"
+  loop:
+    - cramfs
+    - freevxfs
+    - hfs
+    - hfsplus
+    - jffs2
+    - usb-storage
+
+- name: C3 | Harden /dev/shm mount options (nodev, nosuid, noexec)
+  ansible.posix.mount:
+    path: /dev/shm
+    src: tmpfs
+    fstype: tmpfs
+    opts: defaults,rw,nosuid,nodev,noexec,relatime
+    state: mounted
+
+- name: C5 | Secure GRUB bootloader configuration permissions
+  ansible.builtin.file:
+    path: /boot/grub/grub.cfg
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: C6 | Configure full kernel process & BPF hardening
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/60-cis-process.conf
+    mode: "0644"
+    content: |
+      kernel.randomize_va_space = 2
+      kernel.yama.ptrace_scope = 1
+      fs.suid_dumpable = 0
+      fs.protected_fifos = 2
+      dev.tty.ldisc_autoload = 0
+      kernel.core_uses_pid = 1
+      kernel.kptr_restrict = 2
+      kernel.dmesg_restrict = 1
+      kernel.perf_event_paranoid = 3
+      kernel.sysrq = 0
+      kernel.unprivileged_bpf_disabled = 1
+      net.core.bpf_jit_harden = 2
+  notify: Reload sysctl
+
+- name: C6 | Disable hard core dumps in limits.d and stop apport
+  ansible.builtin.copy:
+    dest: /etc/security/limits.d/60-cis-core.conf
+    content: "* hard core 0\n"
+    mode: "0644"
+
+- name: C6 | Disable apport crash reporter
+  ansible.builtin.systemd:
+    name: apport.service
+    enabled: false
+    state: stopped
+  failed_when: false
+
+- name: C7 | Set comprehensive legal login warning banners
+  ansible.builtin.copy:
+    dest: "{{ item }}"
+    mode: "0644"
+    content: |
+      ***************************************************************************
+      NOTICE TO USERS: This system is for authorized use only. Unauthorized
+      access or use is strictly prohibited and may be subject to criminal and
+      civil prosecution. All activity on this system is monitored and logged.
+      ***************************************************************************
+  loop:
+    - /etc/issue
+    - /etc/issue.net
+  
+
+- name: PKGS-7346 | Purge residual configuration files from removed packages
+  ansible.builtin.shell: |
+    dpkg -l | awk '/^rc/ {print $2}' | xargs -r dpkg --purge
+  changed_when: false
