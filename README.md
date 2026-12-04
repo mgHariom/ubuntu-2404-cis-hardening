@@ -1,13 +1,5 @@
 # Automated CIS Benchmark & DISA STIG Hardening for Ubuntu 24.04 LTS (IaC)
 
-OS
-
-IaC
-
-Compliance
-
-Lynis Score-2f7d4f)
-
 An **Infrastructure-as-Code (IaC)** security automation repository that provisions and hardens a fresh **Ubuntu 24.04 LTS** web server (running Nginx) to **CIS Ubuntu Linux 24.04 LTS Benchmark (Level 1 & Level 2)** and **DISA STIG** standards using **Vagrant** and **Ansible**.
 
 Starting from a baseline Lynis Hardening Index of **56**, this idempotent Ansible role raises the security posture to **85 (+51.8%) with 0 warnings** in a single command—while keeping the primary Nginx web service and administrative SSH access intact.
@@ -61,7 +53,7 @@ graph TD
 ## Repository Structure
 
 ```
-ubuntu-2404-cis-iac/
+ubuntu-2404-cis-hardening/
 ├── README.md                          # Project documentation, metrics, & visual evidence
 ├── Vagrantfile                        # Provisions Ubuntu 24.04 VM (3GB RAM, virtio NAT) & triggers Ansible
 ├── .gitattributes                     # Enforces Unix (LF) line endings across templates/scripts
@@ -119,8 +111,8 @@ ubuntu-2404-cis-iac/
 ### 1. Clone & Provision the Hardened Server
 
 ```bash
-git clone https://github.com/<your-username>/ubuntu-2404-cis-iac.git
-cd ubuntu-2404-cis-iac
+git clone https://github.com/mgHariom/ubuntu-2404-cis-hardening.git
+cd ubuntu-2404-cis-hardening
 vagrant up
 ```
 
