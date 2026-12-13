@@ -81,6 +81,12 @@
     regexp: '^UMASK\s+'
     line: "UMASK           027"
 
+
+- name: Install Fail2ban intrusion prevention
+  ansible.builtin.apt:
+    name: fail2ban
+    state: present
+
 - name: DEB-0880 | Create local Fail2ban jail.local override
   ansible.builtin.copy:
     src: /etc/fail2ban/jail.conf

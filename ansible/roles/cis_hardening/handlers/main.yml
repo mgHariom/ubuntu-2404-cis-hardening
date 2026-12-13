@@ -18,6 +18,14 @@
     name: systemd-journald
     state: restarted
 
+- name: Sanitize CRLF line endings in auditd rules
+  ansible.builtin.shell: sed -i 's/\r$//' /etc/audit/rules.d/*.rules
+  changed_when: false
+
+- name: Load auditd rules
+  ansible.builtin.command: augenrules --load
+  changed_when: true
+
 - name: Load auditd rules
   ansible.builtin.command: augenrules --load
   changed_when: true
