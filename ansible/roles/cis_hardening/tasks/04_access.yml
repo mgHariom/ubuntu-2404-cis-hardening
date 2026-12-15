@@ -81,6 +81,12 @@
     regexp: '^UMASK\s+'
     line: "UMASK           027"
 
+- name: CIS 5.3.3.4.1 | Prevent login to accounts with empty passwords in PAM
+  ansible.builtin.replace:
+    path: /etc/pam.d/common-auth
+    regexp: '\s+nullok\b'
+    replace: ''
+
 
 - name: Install Fail2ban intrusion prevention
   ansible.builtin.apt:
@@ -94,3 +100,9 @@
     remote_src: true
     force: false
     mode: "0644"
+
+- name: CIS 5.3.3.4.1 | Remove nullok from PAM common-auth
+  ansible.builtin.replace:
+    path: /etc/pam.d/common-auth
+    regexp: '\s+nullok\b'
+    replace: ''

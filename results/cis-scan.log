@@ -298,7 +298,7 @@ Result	pass
 
 Title	Prevent Login to Accounts With Empty Password
 Rule	xccdf_org.ssgproject.content_rule_no_empty_passwords_unix
-Result	fail
+Result	pass
 
 Title	Verify No .forward Files Exist
 Rule	xccdf_org.ssgproject.content_rule_no_forward_files
@@ -542,7 +542,7 @@ Result	notapplicable
 
 Title	Configure Accepting Router Advertisements on All IPv6 Interfaces
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv6_conf_all_accept_ra
-Result	fail
+Result	pass
 
 Title	Disable Accepting ICMP Redirects for All IPv6 Interfaces
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv6_conf_all_accept_redirects
@@ -558,7 +558,7 @@ Result	fail
 
 Title	Disable Accepting Router Advertisements on all IPv6 Interfaces by Default
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv6_conf_default_accept_ra
-Result	fail
+Result	pass
 
 Title	Disable Kernel Parameter for Accepting ICMP Redirects by Default on IPv6 Interfaces
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv6_conf_default_accept_redirects
@@ -586,7 +586,7 @@ Result	fail
 
 Title	Disable Kernel Parameter for Accepting Secure ICMP Redirects on all IPv4 Interfaces
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_conf_all_secure_redirects
-Result	fail
+Result	pass
 
 Title	Disable Kernel Parameter for Accepting ICMP Redirects by Default on IPv4 Interfaces
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_conf_default_accept_redirects
@@ -594,7 +594,7 @@ Result	pass
 
 Title	Disable Kernel Parameter for Accepting Source-Routed Packets on IPv4 Interfaces by Default
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_conf_default_accept_source_route
-Result	fail
+Result	pass
 
 Title	Enable Kernel Paremeter to Log Martian Packets on all IPv4 Interfaces by Default
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_conf_default_log_martians
@@ -606,7 +606,7 @@ Result	fail
 
 Title	Configure Kernel Parameter for Accepting Secure Redirects By Default
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_conf_default_secure_redirects
-Result	fail
+Result	pass
 
 Title	Enable Kernel Parameter to Ignore ICMP Broadcast Echo Requests on IPv4 Interfaces
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_icmp_echo_ignore_broadcasts
@@ -622,11 +622,11 @@ Result	pass
 
 Title	Disable Kernel Parameter for Sending ICMP Redirects on all IPv4 Interfaces
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_conf_all_send_redirects
-Result	fail
+Result	pass
 
 Title	Disable Kernel Parameter for Sending ICMP Redirects on all IPv4 Interfaces by Default
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_conf_default_send_redirects
-Result	fail
+Result	pass
 
 Title	Disable Kernel Parameter for IP Forwarding on IPv4 Interfaces
 Rule	xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_ip_forward

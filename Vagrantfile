@@ -14,8 +14,10 @@ Vagrant.configure("2") do |config|
     vb.memory = "4096"
     vb.cpus = 2
     # Fix VirtualBox NAT drops on Windows hosts during large downloads
-    vb.customize ["modifyvm", :id, "--nictype1", "virtio"]
-    vb.customize ["modifyvm", :id, "--natdnshostresolver1", "on"]
+    vb.customize ["modifyvm", :id, "--audio-driver", "none"]
+    vb.customize ["modifyvm", :id, "--uartmode1", "disconnected"]
+    # vb.customize ["modifyvm", :id, "--nictype1", "virtio"]
+    # vb.customize ["modifyvm", :id, "--natdnshostresolver1", "on"]
   end
 
   # Install packages sequentially in small batches to avoid NAT buffer saturation
